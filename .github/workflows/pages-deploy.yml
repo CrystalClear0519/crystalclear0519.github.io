@@ -45,6 +45,25 @@ jobs:
           ruby-version: 3.4
           bundler-cache: true
 
+      - name: Inject post creation date
+        env:
+          TZ: Asia/Seoul
+        run: |
+          for file in _posts/*.md _posts/**/*.md; do
+            [ -f "$file" ] || continue
+            # Front Matter에 date: 항목이 없는 경우에만 최초 커밋 시간 삽입
+            if ! awk '/^---$/{p++; next} p==1{print}' "$file" | grep -q "^date:"; then
+              created_date=$(git log --diff-filter=A --follow --format=%ad --date=format:'%Y-%m-%d %H:%M:%S %z' -1 -- "$file")
+              if [ -n "$created_date" ]; then
+                awk -v d="$created_date" '
+                  NR==1 && /^---$/ { print; print "date: " d; next }
+                  { print }
+                ' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+                echo "Injected date ($created_date) into $file"
+              fi
+            fi
+          done
+
       - name: Build site
         run: bundle exec jekyll b -d "_site${{ steps.pages.outputs.base_path }}"
         env:
