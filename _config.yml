@@ -16,10 +16,10 @@ timezone: Asia/Seoul
 
 title: 짠내개발 # the main title
 
-tagline: 짠 내 나는 개발자 # it will display as the subtitle
+tagline: less is more # it will display as the subtitle
 
 description: >- # used by seo meta and the atom feed
-  less is more
+  짠 내 나는 개발자의 일기장
 
 # Fill in the protocol & hostname for your site.
 # E.g. 'https://username.github.io', note that it does not end with a '/'.
